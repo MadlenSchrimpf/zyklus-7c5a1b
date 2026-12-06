@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Zyklus</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zyklus">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, zart, sachlich – ein persönliches Notizbuch, kein Fitness-Dashboard
+   IDEA: Taschenkalender mit farbigen Punkten, wie von Hand markiert
+   PICTURE: Zyklusring oben (heute, Periode, Vorblutung, fruchtbare Tage), darunter der Monatskalender
+   COLOUR and TYPE: Weiß/Tiefpflaume, Rosé für Periode, Apricot für Vorblutung, Flieder für Zwischenblutung, Salbei für fruchtbar; DM Sans
+   LAYOUT: eine Spalte, Ring + Kennzahlen, Kalender, Muster, Verlauf, Sicherung */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1d1520);--card:light-dark(#faf6f8,#281e2c);--ink:light-dark(#2a1f2d,#f3eaf1);--mut:light-dark(#76687a,#b9a9bd);--line:light-dark(#ece3e8,#3a2e3f);
+--p:#c2416b;--v:#e3955f;--z:#9a84c9;--f:light-dark(#d6ead9,#2f4a36);--fi:light-dark(#3f7a4c,#9fd3ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) calc(60px + env(safe-area-inset-bottom))}
+h1{font-size:32px;line-height:1.05;margin:6px 0 14px;font-weight:700}
+h2{font-size:20px;margin:0 0 10px}
+.fc{border-radius:16px;padding:16px 18px;margin:0 0 16px;background:var(--p);color:#fff;font-size:17px;line-height:1.35}
+.fc.v{background:var(--v)}.fc b{font-size:26px;display:block;line-height:1.15}.fc span{opacity:.9;font-size:15px}
+.fc:empty{display:none}
+.en{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.en button{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
+.en button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar div{height:14px;border-radius:7px;background:var(--line)}.bar div i{display:block;height:100%;border-radius:7px}
+.bar span:last-child{text-align:right;font-weight:700}
+.days{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:12px}
+.days div{flex:1;border-radius:3px 3px 0 0;background:var(--z);min-height:2px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:0 0 16px}
+.top{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.ring{width:150px;height:150px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.kv{display:grid;gap:6px;font-size:15px}.kv b{font-weight:500}
+.mut{color:var(--mut);font-size:14px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dow{font-size:13px;color:var(--mut)}
+.d{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;position:relative;min-height:40px}
+.d.o{opacity:.35}.d.t{outline:2px solid var(--ink);outline-offset:-2px}
+.d.p{background:var(--p);color:#fff}.d.v{background:var(--v);color:#fff}.d.z{background:var(--z);color:#fff}
+.d.pp{box-shadow:inset 0 0 0 2px var(--p)}.d.fe{background:var(--f)}.d.ov{background:var(--f);box-shadow:inset 0 0 0 2px var(--fi)}
+.d.g::before{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:2px;background:var(--fi);border:1.5px solid var(--bg)}
+.d.n::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.leg{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+button.b{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b:focus-visible,.d:focus-visible{outline:3px solid var(--z);outline-offset:2px}
+.nav{min-width:44px;padding:0}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px max(4vw,16px) 26px;max-width:620px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.15);transform:translateY(110%);transition:transform .25s}
+.sheet.on{transform:none}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.opt{font:inherit;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--ink);font-weight:700}
+.opt[data-t=p] span,.opt[data-t=v] span,.opt[data-t=z] span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hist{list-style:none;padding:0;margin:0}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hist li span:last-child{white-space:nowrap;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:440px){.top{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<h1 style="display:flex;align-items:center;gap:10px"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><circle cx="17" cy="14" r="11" fill="none" stroke="var(--p)" stroke-width="3.5"/><circle cx="17" cy="14" r="4" fill="var(--v)"/><path d="M17 25v13M11 32h12" stroke="var(--p)" stroke-width="3.5" stroke-linecap="round"/></svg>Mein Zyklus</h1>
+<div class="fc" id="fc" aria-live="polite"></div>
+<section class="card" id="enQ"></section>
+<section class="card top">
+  <svg class="ring" id="ring" viewBox="0 0 150 150" role="img" aria-label="Zyklusring"></svg>
+  <div class="kv" id="kv"></div>
+</section>
+
+<section class="card">
+  <div class="cal-h">
+    <button class="b nav" id="prev" aria-label="Voriger Monat">‹</button>
+    <h2 id="mon" style="margin:0"></h2>
+    <button class="b nav" id="next" aria-label="Nächster Monat">›</button>
+  </div>
+  <div class="cal" id="cal"></div>
+  <div class="leg">
+    <span><i style="background:var(--p)"></i>Periode</span>
+    <span><i style="background:var(--v)"></i>Vorblutung</span>
+    <span><i style="background:var(--z)"></i>Zwischenblutung</span>
+    <span><i style="box-shadow:inset 0 0 0 2px var(--p)"></i>Periode erwartet</span>
+    <span><i style="background:var(--f)"></i>fruchtbar</span>
+    <span><i style="background:var(--fi);border-radius:2px"></i>Progesteron</span>
+  </div>
+  <p class="note">Tag antippen zum Eintragen. Vorblutung startet keinen neuen Zyklus.</p>
+</section>
+
+<section class="card"><h2>Muster Vorblutung</h2><div id="pat"></div></section>
+<section class="card"><h2>Energie im Zyklus</h2><div id="enA"></div></section>
+<section class="card"><h2>Progesteron</h2><div id="prog"></div></section>
+<section class="card"><h2>Verlauf</h2><ul class="hist" id="hist"></ul></section>
+
+<section class="card">
+  <h2>Sicherung</h2>
+  <p class="mut" style="margin-top:0">Deine Daten liegen nur in diesem Browser. Kopier die Sicherung ab und zu in eine Notiz.</p>
+  <div class="row">
+    <button class="b" id="exp">Sicherung kopieren</button>
+    <button class="b" id="imp">Sicherung einfügen</button>
+  </div>
+  <textarea id="io" style="display:none;margin-top:10px" placeholder="Sicherung hier einfügen"></textarea>
+  <div class="row" id="ioRow" style="display:none;margin-top:8px"><button class="b" id="ioOk">Übernehmen</button></div>
+  <p class="note" id="msg" aria-live="polite"></p>
+  <p class="note">Die Prognose ist eine Rechnung aus deinen bisherigen Zyklen. Sie taugt nicht zur Verhütung und ersetzt keine ärztliche Beratung.</p>
+</section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sd">
+  <h2 id="sd"></h2>
+  <div class="opts" id="types">
+    <button class="opt" data-t="p"><span style="background:var(--p)"></span>Periode</button>
+    <button class="opt" data-t="v"><span style="background:var(--v)"></span>Vorblutung</button>
+    <button class="opt" data-t="z"><span style="background:var(--z)"></span>Zwischenblutung</button>
+    <button class="opt" data-t="">Keine Blutung</button>
+  </div>
+  <div class="mut">Stärke</div>
+  <div class="opts" id="str" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <button class="opt" data-s="1">Spur</button><button class="opt" data-s="2">leicht</button><button class="opt" data-s="3">stark</button>
+  </div>
+  <div class="row" style="align-items:center;margin:4px 0 12px">
+    <button class="opt" id="gBtn" style="flex:1;padding:0 12px">Progesteron genommen</button>
+    <input type="time" id="gTime" aria-label="Uhrzeit Progesteron" style="font:inherit;font-size:16px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--ink)">
+  </div>
+  <div class="mut">Energie (1 = leer, 10 = voller Power)</div>
+  <div class="en" id="sEn"></div>
+  <textarea id="nt" placeholder="Notiz (Krämpfe, Stimmung …)" style="margin-top:12px"></textarea>
+  <div class="row" style="margin-top:10px"><button class="b" id="save" style="flex:1;background:var(--ink);color:var(--bg)">Speichern</button><button class="b" id="cls">Abbrechen</button></div>
+</div>
+
+<script>
+{
+const KEY='zyklus-v1';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>parse(s).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TN={p:'Periode',v:'Vorblutung',z:'Zwischenblutung'};
+
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){data={}}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+
+// Rechenlogik: nur Periode startet einen Zyklus
+function calc(data,today){
+  const pd=Object.keys(data).filter(k=>data[k].t==='p').sort();
+  const starts=[],lens=[];let cur=null;
+  for(const d of pd){
+    if(!cur||diff(cur.end,d)>2){cur={start:d,end:d};starts.push(cur)}else cur.end=d;
+  }
+  const cyc=[];for(let i=1;i<starts.length;i++){const l=diff(starts[i-1].start,starts[i].start);if(l>=15&&l<=60)cyc.push(l)}
+  starts.forEach(s=>lens.push(diff(s.start,s.end)+1));
+  const last6=cyc.slice(-6);
+  const avg=last6.length?Math.round(last6.reduce((a,b)=>a+b,0)/last6.length):28;
+  const plen=lens.length?Math.round(lens.slice(-6).reduce((a,b)=>a+b,0)/Math.min(6,lens.length)):5;
+  const last=starts.length?starts[starts.length-1].start:null;
+  let next=null,ov=null,day=null;
+  if(last){next=add(last,avg);while(diff(next,today)>plen)next=add(next,avg);ov=add(next,-14);day=diff(last,today)+1}
+  // Vorblutung: Tage mit v bis 7 Tage vor einem Periodenstart
+  const vp=starts.map(s=>{let first=null;for(let k=7;k>=1;k--){const d=add(s.start,-k);if(data[d]&&data[d].t==='v'){first=k;break}}return first});
+  const withV=vp.filter(x=>x!==null);
+  // Progesteron je Zyklus: Zyklustage der Einnahme, Uhrzeiten, und ob vor der folgenden Periode eine Vorblutung kam
+  const gd=Object.keys(data).filter(k=>data[k].g).sort();
+  const pc=[];
+  for(let i=0;i<starts.length;i++){
+    const a=starts[i].start,b=starts[i+1]?starts[i+1].start:null;
+    const days=gd.filter(k=>k>=a&&(!b||k<b)).map(k=>diff(a,k)+1);
+    pc.push({start:a,days,done:!!b,v:b?vp[i+1]!==null:null});
+  }
+  const times=gd.map(k=>data[k].g).filter(t=>typeof t==='string'&&/^\d\d:\d\d$/.test(t));
+  // Energie nach Zyklusphase und Zyklustag
+  const ph={Periode:[],Vorblutung:[],'nach der Periode':[],'um den Eisprung':[],'vor der Periode':[]},byDay={};
+  for(const k of Object.keys(data).filter(k=>data[k].e).sort()){
+    let i=starts.length-1;while(i>=0&&starts[i].start>k)i--;
+    const e=+data[k].e,nx=starts[i+1]?starts[i+1].start:null;
+    if(data[k].t==='v'){ph.Vorblutung.push(e);}
+    if(i<0)continue;
+    const cd=diff(starts[i].start,k)+1,len=nx?diff(starts[i].start,nx):avg,ovd=len-14;
+    (byDay[cd]=byDay[cd]||[]).push(e);
+    if(data[k].t==='v')continue;
+    if(k<=starts[i].end)ph.Periode.push(e);
+    else if(Math.abs(cd-ovd)<=2)ph['um den Eisprung'].push(e);
+    else if(cd<ovd)ph['nach der Periode'].push(e);
+    else ph['vor der Periode'].push(e);
+  }
+  const eN=Object.values(ph).reduce((a,b)=>a+b.length,0);
+  return{starts,avg,plen,last,next,ov,day,cycN:cyc.length,withV,vp,total:starts.length,cyc,pc,gN:gd.length,times,ph,byDay,eN};
+}
+
+const today=iso(new Date());
+let view=new Date();view.setDate(1);
+let sel=null,selT='',selS=2,selG=false,selE=0;
+const sEn=document.getElementById('sEn');
+sEn.innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="opt" data-e="${n}" style="min-height:44px;padding:0">${n}</button>`).join('');
+sEn.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){selE=+b.dataset.e===selE?0:+b.dataset.e;mark()}});
+document.getElementById('enQ').addEventListener('click',e=>{
+  const b=e.target.closest('[data-e]');
+  if(b){data[today]=Object.assign({t:'',s:0,n:'',g:false},data[today],{e:+b.dataset.e});store();render();return}
+  if(e.target.id==='enEdit')openDay(today);
+});
+const gBtn=document.getElementById('gBtn'),gTime=document.getElementById('gTime');
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+gBtn.addEventListener('click',()=>{selG=!selG;if(selG&&!gTime.value)gTime.value=nowT();mark()});
+
+function render(){
+  const c=calc(data,today);
+  // Kennzahlen
+  const kv=document.getElementById('kv');
+  if(!c.last){kv.innerHTML='<div class="big">–</div><div class="mut">Trag den ersten Tag deiner letzten Periode ein.</div>'}
+  else{
+    const toNext=diff(today,c.next),toOv=diff(today,c.ov);
+    kv.innerHTML=`<div><span class="big">Tag ${c.day}</span></div>
+    <div><b>Nächste Periode:</b> ${fmt(c.next)} ${toNext>=0?'(in '+toNext+' Tagen)':''}</div>
+    <div><b>Eisprung ca.:</b> ${fmt(c.ov)} ${toOv>0?'(in '+toOv+' Tagen)':''}</div>
+    <div class="mut">Ø Zyklus ${c.avg} Tage${c.cycN<2?' (Startwert, wird mit mehr Daten genauer)':' aus '+Math.min(6,c.cycN)+' Zyklen'} · Ø Periode ${c.plen} Tage</div>`;
+  }
+  // Vorhersage-Zeile
+  const fc=document.getElementById('fc');
+  const inT=n=>n===0?'heute':n===1?'morgen':'in '+n+' Tagen';
+  if(!c.last){fc.className='fc';fc.innerHTML=''}
+  else{
+    const toNext=diff(today,c.next),e=data[today];
+    const vOk=c.withV.length>=2&&c.withV.length/c.total>=.25;
+    const vDays=vOk?Math.round(c.withV.reduce((a,b)=>a+b,0)/c.withV.length):0;
+    const vDate=vOk?add(c.next,-vDays):null,toV=vOk?diff(today,vDate):-1;
+    if(c.day<=c.plen&&(!e||e.t==='p')&&diff(c.last,today)<c.plen){fc.className='fc';fc.innerHTML=`<b>Periode läuft · Tag ${c.day}</b><span>Ø ${c.plen} Tage</span>`}
+    else if(vOk&&toV>=0){fc.className='fc v';fc.innerHTML=`<b>Vorblutung möglich ${inT(toV)}</b><span>ca. ${fmt(vDate)} · Periode ${inT(toNext)} (${fmt(c.next)})</span>`}
+    else{fc.className='fc';fc.innerHTML=`<b>Periode ${inT(Math.max(0,toNext))}</b><span>ca. ${fmt(c.next)}${toNext<0?' · überfällig seit '+(-toNext)+' Tagen':''}</span>`}
+  }
+  // Ring
+  const R=60,C=2*Math.PI*R,L=c.avg,ring=document.getElementById('ring');
+  const arc=(from,len,col,w)=>`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*len/L} ${C}" stroke-dashoffset="${-C*from/L}" transform="rotate(-90 75 75)" stroke-linecap="butt"/>`;
+  let s=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>`;
+  if(c.last){s+=arc(0,c.plen,'var(--p)',14);
+  if(c.withV.length){const av=Math.round(c.withV.reduce((a,b)=>a+b,0)/c.withV.length);s+=arc(L-av,av,'var(--v)',14)}
+  s+=arc(L-14-5,6,'var(--fi)',14);}
+  if(c.day){const a=((Math.min(c.day,L)-.5)/L)*2*Math.PI-Math.PI/2;s+=`<circle cx="${75+R*Math.cos(a)}" cy="${75+R*Math.sin(a)}" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`}
+  s+=`<text x="75" y="72" text-anchor="middle" font-size="13" fill="var(--mut)">Zyklustag</text><text x="75" y="96" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">${c.day||'–'}</text>`;
+  ring.innerHTML=s;
+  // Kalender
+  const y=view.getFullYear(),m=view.getMonth();
+  document.getElementById('mon').textContent=view.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const first=new Date(y,m,1),off=(first.getDay()+6)%7,start=new Date(y,m,1-off);
+  const pred=new Set(),fert=new Set();
+  if(c.next){for(let k=0;k<3;k++){const n=add(c.next,k*c.avg);for(let j=0;j<c.plen;j++)pred.add(add(n,j));const o=add(n,-14);for(let j=-5;j<=1;j++)fert.add(add(o,j))}}
+  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),e=data[k];
+    let cl='d';if(d.getMonth()!==m)cl+=' o';if(k===today)cl+=' t';
+    if(e&&e.t)cl+=' '+e.t;else if(k>today&&pred.has(k))cl+=' pp';else if(k>=today&&fert.has(k))cl+=(k===add(c.next,-14)?' ov':' fe');
+    if(e&&e.n)cl+=' n';if(e&&e.g)cl+=' g';
+    h+=`<button class="${cl}" data-d="${k}" aria-label="${d.getDate()}. ${e&&e.t?TN[e.t]:''}">${d.getDate()}</button>`;
+  }
+  document.getElementById('cal').innerHTML=h;
+  // Muster
+  const pat=document.getElementById('pat');
+  if(c.total<2)pat.innerHTML='<p class="mut" style="margin:0">Sobald zwei Zyklen eingetragen sind, siehst du hier, ob und wann deine Vorblutung kommt.</p>';
+  else{const av=c.withV.length?(c.withV.reduce((a,b)=>a+b,0)/c.withV.length).toFixed(1).replace('.',','):null;
+    pat.innerHTML=`<p style="margin:0 0 6px"><b>In ${c.withV.length} von ${c.total} Zyklen</b> kam vor der Periode eine Vorblutung.</p>`+(av?`<p style="margin:0">Im Schnitt <b>${av} Tage vorher</b>. ${c.next?'Für den nächsten Zyklus also etwa ab '+fmt(add(c.next,-Math.round(av)))+'.':''}</p>`:'')}
+  // Energie: Frage oben
+  const te=data[today]&&data[today].e;
+  document.getElementById('enQ').innerHTML=te
+    ?`<div class="row" style="justify-content:space-between;align-items:center"><span>Energie heute: <b style="font-size:22px">${te}</b>/10</span><button class="b" id="enEdit">Ändern</button></div>`
+    :`<b>Wie ist dein Energielevel gerade?</b><div class="en" id="enRow">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-e="${n}">${n}</button>`).join('')}</div>`;
+  // Energie: Auswertung
+  const ea=document.getElementById('enA'),avgA=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  if(c.eN<5)ea.innerHTML=`<p class="mut" style="margin:0">${c.eN?c.eN+' Werte bisher. ':''}Ab etwa 5 Werten siehst du hier, wie deine Energie in den Zyklusphasen aussieht. Richtig aussagekräftig wird es nach 2–3 Zyklen.</p>`;
+  else{
+    const rows=Object.entries(c.ph).filter(([,a])=>a.length).map(([n,a])=>{const m=avgA(a);return{n,m,k:a.length}});
+    const best=rows.reduce((a,b)=>b.m>a.m?b:a),low=rows.reduce((a,b)=>b.m<a.m?b:a);
+    let h=rows.map(r=>`<div class="bar"><span>${r.n} <span class="mut">(${r.k})</span></span><div><i style="width:${r.m*10}%;background:${r.n==='Periode'?'var(--p)':r.n==='Vorblutung'?'var(--v)':r.n==='um den Eisprung'?'var(--fi)':'var(--z)'}"></i></div><span>${r.m.toFixed(1).replace('.',',')}</span></div>`).join('');
+    if(rows.length>1&&best.m-low.m>=1)h+=`<p style="margin:10px 0 0">Am meisten Energie <b>${best.n}</b>, am wenigsten <b>${low.n}</b>.</p>`;
+    const L=Math.max(...Object.keys(c.byDay).map(Number),c.avg);
+    h+='<div class="days" aria-label="Energie nach Zyklustag">'+Array.from({length:L},(_,i)=>{const a=c.byDay[i+1];return`<div title="Tag ${i+1}${a?': '+avgA(a).toFixed(1):''}" style="height:${a?avgA(a)*10:0}%;${a?'':'background:var(--line)'}"></div>`}).join('')+'</div><div class="row mut" style="justify-content:space-between;font-size:13px"><span>Zyklustag 1</span><span>'+L+'</span></div>';
+    ea.innerHTML=h;
+  }
+  // Progesteron
+  const pg=document.getElementById('prog');
+  if(!c.gN)pg.innerHTML='<p class="mut" style="margin:0">Tipp beim Eintragen auf „Progesteron genommen“. Hier siehst du dann, an welchen Zyklustagen du es nimmst und ob es mit der Vorblutung zusammenhängt.</p>';
+  else{
+    const used=c.pc.filter(x=>x.days.length);
+    const all=used.flatMap(x=>x.days);
+    const from=Math.min(...all),to=Math.max(...all);
+    let t='';
+    if(c.times.length){const mins=c.times.map(x=>+x.slice(0,2)*60+ +x.slice(3)).sort((a,b)=>a-b);const med=mins[Math.floor(mins.length/2)];t=` Meist gegen <b>${pad(Math.floor(med/60))}:${pad(med%60)} Uhr</b>${mins[mins.length-1]-mins[0]>120?' (Uhrzeiten schwanken um mehr als 2 Stunden)':''}.`}
+    let h=`<p style="margin:0 0 6px">${c.gN} Einnahmen in ${used.length} Zyklen, meist an <b>Zyklustag ${from}–${to}</b>.${t}</p>`;
+    const fin=c.pc.filter(x=>x.done),wG=fin.filter(x=>x.days.length),oG=fin.filter(x=>!x.days.length);
+    const r=a=>a.filter(x=>x.v).length+' von '+a.length;
+    if(wG.length)h+=`<p style="margin:0 0 6px">Vorblutung vor der nächsten Periode: <b>mit Progesteron ${r(wG)}</b>`+(oG.length?`, ohne Progesteron ${r(oG)}`:'')+`.</p>`;
+    const late=fin.filter(x=>x.days.length&&x.v!==null);
+    if(late.length){h+='<ul class="hist">'+late.slice(-6).reverse().map(x=>`<li><span>Zyklus ab ${fmt(x.start)}: Tag ${x.days[0]}–${x.days[x.days.length-1]} (${x.days.length}×)</span><span>${x.v?'Vorblutung':'keine Vorblutung'}</span></li>`).join('')+'</ul>'}
+    h+='<p class="note">Mit wenigen Zyklen ist das noch kein belastbares Muster. Sprich Auffälligkeiten mit deiner Ärztin ab, bevor du etwas an der Einnahme änderst.</p>';
+    pg.innerHTML=h;
+  }
+  // Verlauf
+  const hs=c.starts.slice().reverse().slice(0,12).map((s,i,arr)=>{const nx=c.starts[c.starts.length-i];const len=nx?diff(s.start,nx.start)+' Tage':'läuft';const v=c.withV.length&&(()=>{for(let k=7;k>=1;k--){const d=add(s.start,-k);if(data[d]&&data[d].t==='v')return ' · Vorblutung '+k+' T. vorher'}return''})();return`<li><span>${fmt(s.start)} – ${fmt(s.end)}${v||''}</span><span>${len}</span></li>`}).join('');
+  document.getElementById('hist').innerHTML=hs||'<li><span class="mut">Noch keine Periode eingetragen.</span><span></span></li>';
+}
+
+const sheet=document.getElementById('sheet');
+function openDay(k){
+  sel=k;const e=data[k]||{};selT=e.t||'';selS=e.s||2;selG=!!e.g;selE=+e.e||0;gTime.value=typeof e.g==='string'?e.g:'';
+  document.getElementById('sd').textContent=parse(k).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('nt').value=e.n||'';
+  mark();sheet.classList.add('on');
+}
+function mark(){
+  document.querySelectorAll('#types .opt').forEach(b=>b.classList.toggle('sel',b.dataset.t===selT));
+  document.querySelectorAll('#str .opt').forEach(b=>b.classList.toggle('sel',+b.dataset.s===selS));
+  gBtn.classList.toggle('sel',selG);gTime.disabled=!selG;
+  sEn.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('sel',+b.dataset.e===selE));
+}
+document.getElementById('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDay(b.dataset.d)});
+document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selT=b.dataset.t;mark()}});
+document.getElementById('str').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){selS=+b.dataset.s;mark()}});
+document.getElementById('save').addEventListener('click',()=>{
+  const n=document.getElementById('nt').value.trim();
+  const g=selG?(gTime.value||true):false;
+  if(!selT&&!n&&!g&&!selE)delete data[sel];else data[sel]={t:selT,s:selT?selS:0,n,g,e:selE||undefined};
+  store();sheet.classList.remove('on');render();
+});
+document.getElementById('cls').addEventListener('click',()=>sheet.classList.remove('on'));
+document.getElementById('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);render()});
+document.getElementById('next').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);render()});
+const msg=t=>document.getElementById('msg').textContent=t;
+document.getElementById('exp').addEventListener('click',async()=>{
+  const txt=JSON.stringify(data);
+  try{await navigator.clipboard.writeText(txt);msg('Sicherung kopiert. Füg sie in eine Notiz ein.')}
+  catch(e){const io=document.getElementById('io');io.style.display='block';io.value=txt;io.select();msg('Kopieren ging nicht automatisch: Text oben markieren und kopieren.')}
+});
+document.getElementById('imp').addEventListener('click',()=>{const io=document.getElementById('io');io.style.display='block';io.value='';document.getElementById('ioRow').style.display='flex';io.focus()});
+document.getElementById('ioOk').addEventListener('click',()=>{
+  try{const d=JSON.parse(document.getElementById('io').value);if(typeof d!=='object'||!d)throw 0;
+    for(const k in d){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))throw 0}
+    data=d;store();render();msg('Sicherung übernommen.');document.getElementById('ioRow').style.display='none';document.getElementById('io').style.display='none'}
+  catch(e){msg('Das sieht nicht wie eine Sicherung aus.')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
+render();
+window.__calc=calc;
+}
+</script>
+</body>
+</html>
