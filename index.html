@@ -116,6 +116,11 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
   <div class="row">
     <button class="b" id="exp">Sicherung kopieren</button>
     <button class="b" id="imp">Sicherung einfügen</button>
+    <button class="b" id="flo">Flo-Verlauf laden</button>
+  </div>
+  <div class="row" id="floRow" style="display:none;margin-top:10px">
+    <input id="floPw" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Passwort" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink)">
+    <button class="b" id="floOk">Laden</button>
   </div>
   <textarea id="io" style="display:none;margin-top:10px" placeholder="Sicherung hier einfügen"></textarea>
   <div class="row" id="ioRow" style="display:none;margin-top:8px"><button class="b" id="ioOk">Übernehmen</button></div>
@@ -373,6 +378,19 @@ document.getElementById('ioOk').addEventListener('click',()=>{
     for(const k in d){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))throw 0}
     data=d;store();render();msg('Sicherung übernommen.');document.getElementById('ioRow').style.display='none';document.getElementById('io').style.display='none'}
   catch(e){msg('Das sieht nicht wie eine Sicherung aus.')}
+});
+document.getElementById('flo').addEventListener('click',()=>{const r=document.getElementById('floRow');r.style.display='flex';document.getElementById('floPw').focus()});
+document.getElementById('floOk').addEventListener('click',async()=>{
+  const pw=document.getElementById('floPw').value.trim().toLowerCase();if(!pw)return;
+  msg('Lade …');
+  try{
+    const f=await (await fetch('verlauf.json',{cache:'no-store'})).json();
+    const u=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(f.s),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const code=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(f.i)},key,u(f.c)));
+    const n=importCode(code);render();msg(n+' Tage aus dem Flo-Verlauf übernommen.');document.getElementById('floRow').style.display='none';
+  }catch(e){msg('Das hat nicht geklappt. Passwort prüfen (mit Bindestrichen).')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
 render();
