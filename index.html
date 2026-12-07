@@ -162,15 +162,19 @@ let data={};
 try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){data={}}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
 // Einmal-Import über Link: #i=<Tage seit 1.1.2023 base36><p|v|z>,… – die Daten stehen nur im Link, nie auf dem Server
-if(location.hash.startsWith('#i=')){
+function importCode(code){
   let n=0;const base=new Date(2023,0,1);
-  for(const t of location.hash.slice(3).split('.')){
+  for(const t of code.split('.')){
     const m=/^([0-9a-z]+)([pvz])$/.exec(t);if(!m)continue;
     const d=new Date(base);d.setDate(d.getDate()+parseInt(m[1],36));
     const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     if(!data[k]){data[k]={t:m[2],s:m[2]==='p'?2:1,n:'',g:false};n++}
   }
-  store();history.replaceState(null,'',location.pathname);
+  store();return n;
+}
+if(location.hash.startsWith('#i=')){
+  const n=importCode(location.hash.slice(3));
+  history.replaceState(null,'',location.pathname);
   setTimeout(()=>{const el=document.getElementById('msg');if(el)el.textContent=n+' Tage aus dem Flo-Verlauf übernommen.'},0);
 }
 
@@ -363,7 +367,9 @@ document.getElementById('exp').addEventListener('click',async()=>{
 });
 document.getElementById('imp').addEventListener('click',()=>{const io=document.getElementById('io');io.style.display='block';io.value='';document.getElementById('ioRow').style.display='flex';io.focus()});
 document.getElementById('ioOk').addEventListener('click',()=>{
-  try{const d=JSON.parse(document.getElementById('io').value);if(typeof d!=='object'||!d)throw 0;
+  const raw=document.getElementById('io').value.trim();
+  if(raw.includes('#i=')||/^[0-9a-z]+[pvz](\.[0-9a-z]+[pvz])*$/.test(raw)){const n=importCode(raw.split('#i=').pop());render();msg(n+' Tage übernommen.');document.getElementById('ioRow').style.display='none';document.getElementById('io').style.display='none';return}
+  try{const d=JSON.parse(raw);if(typeof d!=='object'||!d)throw 0;
     for(const k in d){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))throw 0}
     data=d;store();render();msg('Sicherung übernommen.');document.getElementById('ioRow').style.display='none';document.getElementById('io').style.display='none'}
   catch(e){msg('Das sieht nicht wie eine Sicherung aus.')}
